@@ -1,19 +1,19 @@
 class Solution {
     public int[] maxSlidingWindow(int[] nums, int k) {
-        if (nums == null || k <= 0)
-            return new int[0];
         int[] res = new int[nums.length - k + 1];
-        int index = 0;
-        Deque<Integer> dq = new ArrayDeque<>();
-        for (int i = 0; i < nums.length; i++) {
-            while (!dq.isEmpty() && dq.peek() < i - k + 1)
-                dq.poll();
-            while (!dq.isEmpty() && nums[dq.peekLast()] < nums[i])
+        Deque<Integer> dq = new ArrayDeque<>(); // save index
+        for (int right = 0; right < nums.length; right++) {
+            // add to deque: first remove then add
+            while (!dq.isEmpty() && nums[dq.peekLast()] < nums[right]) {
                 dq.pollLast();
-            dq.offer(i);
-            if (i >= k - 1) {
-                res[index++] = nums[dq.peek()];
             }
+            dq.offerLast(right);
+            // if need remove expired left 
+            if (right > k - 1 && dq.peekFirst() < right - k + 1) {
+                dq.pollFirst();
+            }
+            // if the window is full
+            if (right >= k - 1) res[right - k + 1] = nums[dq.peekFirst()];
         }
         return res;
     }
